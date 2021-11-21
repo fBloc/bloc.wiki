@@ -140,7 +140,7 @@ resp:
 }
 
 ### 为某用户删除权限
-POST /api/v1/flow_permission/remove_permission
+DELETE /api/v1/flow_permission/remove_permission
 
 body:
 {
@@ -278,7 +278,7 @@ resp:
 }
 
 ### 为某用户删除权限
-POST /api/v1/flow_permission/remove_permission
+DELETE /api/v1/flow_permission/remove_permission
 
 body:
 {
