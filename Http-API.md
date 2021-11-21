@@ -227,7 +227,7 @@ PATCH /api/v1/flow/set_execute_control_attributes
     "timeout_in_seconds": 6000,
     "retry_amount": 1,
     "retry_interval_in_second": 10,
-    "pub_while_running": true
+    "allow_parallel_run": true
 }
 ```
 
