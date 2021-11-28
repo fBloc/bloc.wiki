@@ -156,6 +156,70 @@ resp:
 	"data": "ok"
 }
 
+## function_run_record运行日志
+### 说明
+这里的运行日志，指的是某个function的特定某次运行（function_run_record）对应的运行日志。所以输入会是对应的function_run_record_id.
+
+预说明：考虑到一个function的运行潜在的可能存在日志量巨大的情况，所以不能做实现为一个接口返回此function此次运行的全部日志。在后端的实现上，也是此function运行过程中每30秒上传一次其对应30秒内的日志内容。
+
+当前实现方式 - 拆分为两个接口：
+1. 一个接口`获取此次运行的全部日志文件keys`，已排好序，返回列表第一个就是最早的日志
+2. 后续的一个接口取用上面返回的key列表中的key去获取到具体的日志内容
+**结合这两个接口可以实现滚动加载到获取全部日志的功能**
+
+### 获取此次运行的全部日志文件入口key列表
+GET		/api/v1/function_run_record/list_logkeys_by_id/:function_run_record_id
+resp example:
+```
+{
+	"status_code": 200,
+	"status_msg": "",
+	"data": [
+		"log_key1",
+		"log_key2",
+		...
+	]
+}
+```
+其中data返回的是已按时间排序的日志入口key，即log_key2拿到的日志就是紧邻log_key1日志后面的日志
+
+从而依次获取log_keyN对应的日志就能串联成整个日志
+
+**特殊情况说明**：如果此funciton是在运行中的话，新访问此接口会返回新的key，新的key代表着更新的日志
+
+对应postman说明地址：`function_run_record.../log - 获取某次运行的全部日志文件keys`
+
+### 通过日志key获取具体的日志内容
+GET		/api/v1/get_log_by_logkey/list_logkeys_by_id/:log_key
+resp example:
+```
+{
+	"status_code": 200,
+	"status_msg": "",
+	"data": [
+		{
+			"data": "start",
+			"level": "info",
+			"time": "2021-11-27T21:15:24.41834396+08:00"
+		},
+		{
+			"data": "输出数量208个",
+			"level": "info",
+			"time": "2021-11-27T21:15:24.41841207+08:00"
+		},
+		{
+			"data": "dinished",
+			"level": "info",
+			"time": "2021-11-27T21:15:24.418412817+08:00"
+		}
+	]
+}
+```
+
+#todo 提供输入多key（批量）查询的接口
+
+对应postman说明地址：`function_run_record.../log - 根据日志入口key获取到具体的日志内容`
+
 # flow - 函数编排
 ## draft_flow - 函数编排草稿
 ### 创建草稿
@@ -171,7 +235,6 @@ POST /api/v1/draft_flow
 		3. `bloc_id`-> `function_id`
 		4. `param_ipts`下的每个输入，如果是连接的时候，表示上游节点的需要修改: `flow_bloc_id` -> `flow_function_id`
 具体例子可见postman，路径：draft_flow - 函数编排草稿/...
-
 
 ### 通过origin_id获取单个草稿
 path原本是`/api/v1/flow_draft/:origin_id`
@@ -294,6 +357,57 @@ resp:
 	"data": "ok"
 }
 
+# log - 日志
+## http_api_log - http接口调用日志
+记录了调用http api的一些日志
+POST /api/v1/log
+
+body example:
+```
+{
+	"log_type": 1,
+	"start_time": "2021-11-28T15:30:00+08:00",
+	"end_time": "2021-11-28T16:30:00+08:00"
+}
+```
+字段说明：
+1. log_type：1表示是http_api_log。必填
+2. start_time：想要看的日志的开始时间。必填
+3. end_time：想要看的日志的结束时间。非必填（若不填自动设置为提交时间）
+
+resp example:
+```
+{
+	"status_code": 200,
+	"status_msg": "",
+	"data": [
+		{
+			"data": "user bloc updated draft flow 7acb53e9-c02e-462a-968c-df41aa2300f9",
+			"level": "info",
+			"time": "2021-11-28T15:30:55.490727563+08:00"
+		},
+		{
+			"data": "user bloc updated draft flow 7acb53e9-c02e-462a-968c-df41aa2300f9",
+			"level": "info",
+			"time": "2021-11-28T15:31:04.33492136+08:00"
+		},
+		{
+			"data": "user bloc updated draft flow 7acb53e9-c02e-462a-968c-df41aa2300f9",
+			"level": "info",
+			"time": "2021-11-28T15:31:06.383771153+08:00"
+		}
+	]
+}
+```
+
+所以前端上应该有个时间区间选择器
+
+对应的postman地址：`log-日志`
+
+## consumer_scheduling_log - 消费者调度日志
+记录了各个flow什么时候被触发了运行之类的任务运行调度信息
+
+与上面的`http_api_log - http接口调用日志`一样（除了log_type的值是2）
+
 # arrangement - 运行编排
 #todo
-
