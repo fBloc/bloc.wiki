@@ -264,7 +264,7 @@ GET /api/v1/flow/get_latestonline_by_origin_id/:origin_id
 
 此接口不会返回其最近一次的运行状态（因为有此操作的上一个操作[[#获取列表]]已经拿到并显示了）
 
-此接口会**额外返回**此flow下的全部function节点在其最近一次运行任务下的状态(如果有运行记录的话)，方便你渲染需要。字段key是`flowFunctionID_map_status`，字段值如其名字，是一个map，map的key是flow下的flowFunctionID，值是status[^status]
+此接口会**额外返回**此flow下的全部function节点在其最近一次运行任务下的状态(如果有运行记录的话)，方便你渲染需要。字段key是`flowFunctionID_map_status`，字段值如其名字，是一个map，map的key是flow下的flowFunctionID，值是status[^1]
 
 ### 通过id查询flow
 GET /api/v1/flow/get_by_id/:id
@@ -272,12 +272,12 @@ GET /api/v1/flow/get_by_id/:id
 
 此接口不会返回其最近一次的运行状态（因为有此操作的上一个操作[[#获取列表]]已经拿到并显示了）
 
-此接口会**额外返回**此flow下的全部function节点在其最近一次运行任务下的状态(如果有运行记录的话)，方便你渲染需要。字段key是`flowFunctionID_map_status`，字段值如其名字，是一个map，map的key是flow下的flowFunctionID，值是status[^status]
+此接口会**额外返回**此flow下的全部function节点在其最近一次运行任务下的状态(如果有运行记录的话)，方便你渲染需要。字段key是`flowFunctionID_map_status`，字段值如其名字，是一个map，map的key是flow下的flowFunctionID，值是status[^1]
 
 ### 获取列表
 GET /api/v1/flow
 - 可选get参数是name__contains
-- 列表的每一项会带上其**最近一次的运行状态**（如果运行过的话），字段key是`latest_run`, 字段值是个结构体，包含以下字段：start_time、end_time、status[^status]、error_msg
+- 列表的每一项会带上其**最近一次的运行状态**（如果运行过的话），字段key是`latest_run`, 字段值是个结构体，包含以下字段：start_time、end_time、status[^1]、error_msg
 
 ### 设置/更新运行控制参数
 PATCH /api/v1/flow/set_execute_control_attributes
@@ -312,7 +312,7 @@ GET /api/v1/flow_run_record
 可选的get参数：
 - flow_id: str，获得特定flow版本的运行记录（此flow_id对应的可能是一个老版本的flow）
 - flow_origin_id：str，获得flow的运行历史（由于是通过flow_origin_id的，故可能返回老版本的）
-- status[^status]
+- status[^1]
 - canceled: bool，被用户前端取消的运行
 - timeout_canceled: bool，超时被取消的运行
 
@@ -411,3 +411,6 @@ resp example:
 
 # arrangement - 运行编排
 #todo
+
+
+[^1]：值是int类型，分别有如下取值：1 - 已创建；2 - 排队中；3 - 运行中；4 - 用户已取消运行；5 - 超时被取消；6 - 成功；7 - 失败；8 - 被其中某个function拦截运行了（也是成功里的种类）；9 - 由于不被允许并行运行而取消
