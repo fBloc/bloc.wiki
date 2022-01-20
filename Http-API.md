@@ -118,7 +118,7 @@ Postman例子的路径是：/function_run_record.../获取某个输入/输出参
 
 GET /api/v1/function_run_record/pull_log_by_id/:function_run_record_id
 
-可选参数：start - 应用的场景是：如果此function正在运行，那么拿到的日志是会更新的，为了获取“实时日志”，就需要从上一次获取到的日志的最后一条的时间作为start继续获取更新的日志
+可选参数：start - 应用场景：若此function正在运行，那么拿到的日志是会更新的，为了获取“实时日志”，就需要从上一次获取到的日志的最后一条的时间作为start继续获取更新的日志
 
 postman路径：function_run_record - 函数节点运行记录/log
 
@@ -156,10 +156,10 @@ postman路径：function_run_record - 函数节点运行记录/log
 }
 ```
 其中每项的说明：
-data: 日志的具体内容
-log_level: info/warning/error
-time: UTC的精确到ns的时间（start参数的时候取这个用）
-**其他**：处于串联日志的需求，会有一些额外的字段，包括但不限于function_run_record_id
+- data: 日志的具体内容
+- log_level: info/warning/error
+- time: UTC的精确到ns的时间（start参数的时候取这个用）
+- **其他**：处于串联日志的需求，会有一些额外的字段，包括但不限于function_run_record_id
 
 ## function_permission - 用户对特定函数节点的权限
 下面body中都会用到的permission_type取值说明【 int值 - 值的含义 】：
@@ -339,58 +339,6 @@ resp:
 	"status_msg": "",
 	"data": "ok"
 }
-
-# log - 日志
-## http_api_log - http接口调用日志
-记录了调用http api的一些日志
-POST /api/v1/log
-
-body example:
-```
-{
-	"log_type": 1,
-	"start_time": "2021-11-28T15:30:00+08:00",
-	"end_time": "2021-11-28T16:30:00+08:00"
-}
-```
-字段说明：
-1. log_type：1表示是http_api_log。必填
-2. start_time：想要看的日志的开始时间。必填
-3. end_time：想要看的日志的结束时间。非必填（若不填自动设置为提交时间）
-
-resp example:
-```
-{
-	"status_code": 200,
-	"status_msg": "",
-	"data": [
-		{
-			"data": "user bloc updated draft flow 7acb53e9-c02e-462a-968c-df41aa2300f9",
-			"level": "info",
-			"time": "2021-11-28T15:30:55.490727563+08:00"
-		},
-		{
-			"data": "user bloc updated draft flow 7acb53e9-c02e-462a-968c-df41aa2300f9",
-			"level": "info",
-			"time": "2021-11-28T15:31:04.33492136+08:00"
-		},
-		{
-			"data": "user bloc updated draft flow 7acb53e9-c02e-462a-968c-df41aa2300f9",
-			"level": "info",
-			"time": "2021-11-28T15:31:06.383771153+08:00"
-		}
-	]
-}
-```
-
-所以前端上应该有个时间区间选择器
-
-对应的postman地址：`log-日志`
-
-## consumer_scheduling_log - 消费者调度日志
-记录了各个flow什么时候被触发了运行之类的任务运行调度信息
-
-与上面的`http_api_log - http接口调用日志`一样（除了log_type的值是2）
 
 # arrangement - 运行编排
 #todo
